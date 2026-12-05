@@ -1,7 +1,7 @@
 const $=s=>document.querySelector(s);
 const PN=["Kick","Snare","Clap","Hat","Open","Rim","Tom","Cowbell","Bass","Sub","Stab","Lead","Acid","Crash","Sample","Zap"];
 const KEYS=["k","s","c","h","o","r","m","w","b","u","t","l","a","x",null,"z"];
-const NOTE=i=>i>=8&&i<=12;
+const NOTE=i=>i>=8&&i<=12,VN=i=>PN[VO[i]];
 const KITS={
 "Hard Tekk":{kf:260,kb:42,kd:.38,kx:.9,sd:.14,sf:200,ho:.12,bw:"sawtooth",bd:.16,gl:0},
 "Tekno":{kf:200,kb:46,kd:.3,kx:.5,sd:.18,sf:180,ho:.2,bw:"square",bd:.14,gl:0},
@@ -36,8 +36,8 @@ const PR=[
 {n:"Leer",bpm:120,kit:"Boom Bap",clr:1}];
 const S={bpm:175,sw:0,vol:80,smp:80,dist:15,main:0,off:0,sb:0};
 const PD=()=>({pt:0,dc:100,fc:100,rs:1,eg:0,lv:80,pn:0,ft:0}),PK=["pt","dc","fc","rs","eg","lv","pn"];
-const PP=PN.map(PD),MS=PN.map(()=>({})),G=PN.map(()=>Array(16).fill(-1)),R={},mem={},XY={x:1,y:0};
-let mrec=false,bank=0,ac,ws,lp,ks,mv,nb,dl,dsd,filt=[],gn=[],pan=[],OUT,DM=1,PM=1,sc=1,K=KITS["Hard Tekk"],kitName="Hard Tekk",curName="",curIdx=-1,mode="T",chord=false,rec=false,hold=false,oct=0,msg="",buf=null,sel=0,P=0,playing=false,step=0,next=0,q=[],muted={},full=null,tm,cur=-1,taps=[];
+const VO=PN.map((_,i)=>i),PP=PN.map(PD),MS=PN.map(()=>({})),G=PN.map(()=>Array(16).fill(-1)),R={},mem={},XY={x:1,y:0};
+let KC,mrec=false,bank=0,ac,ws,lp,ks,mv,nb,dl,dsd,filt=[],gn=[],pan=[],OUT,DM=1,PM=1,sc=1,K=KITS["Hard Tekk"],kitName="Hard Tekk",curName="",curIdx=-1,mode="T",chord=false,rec=false,hold=false,oct=0,msg="",buf=null,sel=0,P=0,playing=false,step=0,next=0,q=[],muted={},full=null,tm,cur=-1,taps=[];
 const val=k=>PK.includes(k)?PP[P][k]:S[k];
 
 /* Audio */
@@ -62,50 +62,50 @@ function stab(t,n){const f=ac.createBiquadFilter();f.type="lowpass";f.frequency.
 function info(i){if(S.sb>0){const L=15/S.sb,o=S.off/100*Math.max(0,buf.duration-16*L);return{st:o+i*L,len:L,rt:S.bpm/S.sb}}const L=buf.duration/16;return{st:i*L,len:L,rt:1}}
 function chop(i,t){if(!buf)return;const a=info(i),rt=a.rt*PM,s=ac.createBufferSource(),g=ac.createGain(),d=a.len/rt,v=.9*S.smp/100;s.buffer=buf;s.playbackRate.value=rt;
  g.gain.setValueAtTime(v,t);g.gain.setValueAtTime(v,t+Math.max(0,d-.01));g.gain.linearRampToValueAtTime(0,t+d);s.connect(g);g.connect(OUT);s.start(t,a.st,a.len)}
-function voice(i,v,t){OUT=filt[i];const o=PP[i];DM=o.dc/100;PM=2**(o.pt/12);
+function voice(i,v,t){const s=VO[i];OUT=filt[i];const o=PP[i];DM=o.dc/100;PM=2**(o.pt/12);
  if(o.eg>0){const F=filt[i].frequency,fq=200*90**(o.fc/100);F.cancelScheduledValues(t);F.setValueAtTime(Math.min(18000,fq*(1+o.eg/20)),t);F.exponentialRampToValueAtTime(fq,t+.25*DM)}
- if(i==0)osc("sine",K.kf,t,K.kd,.95,ks,K.kb);
- else if(i==1){noise(t,K.sd,"highpass",1800,.6);osc("triangle",K.sf,t,.1,.5,0,.6*K.sf)}
- else if(i==2){[0,.012,.024].forEach(x=>noise(t+x,.03,"bandpass",1500,.5));noise(t+.036,.16,"bandpass",1500,.45)}
- else if(i==3)noise(t,.04,"highpass",7500,.28);
- else if(i==4)noise(t,K.ho,"highpass",7000,.25);
- else if(i==5){osc("square",1700,t,.03,.25);noise(t,.03,"bandpass",3000,.3)}
- else if(i==6)osc("sine",190,t,.28,.8,0,80);
- else if(i==7){osc("square",560,t,.2,.15);osc("square",845,t,.2,.15)}
- else if(i==8)bass(t,v);
- else if(i==9)osc("sine",41.2*2**(v/12),t,K.bd+.4,.8);
- else if(i==10)stab(t,v);
- else if(i==11)osc("square",261.6*2**(v/12),t,.3,.1);
- else if(i==12)bass(t,v+12,1);
- else if(i==13)noise(t,1,"highpass",5000,.3);
- else if(i==14)chop(v,t);
+ if(s==0){const w=ac.createWaveShaper();w.curve=KC;w.connect(OUT);osc("sine",K.kf,t,K.kd,.95,w,K.kb)}
+ else if(s==1){noise(t,K.sd,"highpass",1800,.6);osc("triangle",K.sf,t,.1,.5,0,.6*K.sf)}
+ else if(s==2){[0,.012,.024].forEach(x=>noise(t+x,.03,"bandpass",1500,.5));noise(t+.036,.16,"bandpass",1500,.45)}
+ else if(s==3)noise(t,.04,"highpass",7500,.28);
+ else if(s==4)noise(t,K.ho,"highpass",7000,.25);
+ else if(s==5){osc("square",1700,t,.03,.25);noise(t,.03,"bandpass",3000,.3)}
+ else if(s==6)osc("sine",190,t,.28,.8,0,80);
+ else if(s==7){osc("square",560,t,.2,.15);osc("square",845,t,.2,.15)}
+ else if(s==8)bass(t,v);
+ else if(s==9)osc("sine",41.2*2**(v/12),t,K.bd+.4,.8);
+ else if(s==10)stab(t,v);
+ else if(s==11)osc("square",261.6*2**(v/12),t,.3,.1);
+ else if(s==12)bass(t,v+12,1);
+ else if(s==13)noise(t,1,"highpass",5000,.3);
+ else if(s==14)chop(v,t);
  else osc("sawtooth",2200,t,.25,.2,0,70)}
 function sched(){while(next<ac.currentTime+.12){const sd=60/S.bpm/4,t=next+(step%2?S.sw/100*sd*.66:0);
  mot(step);for(let i=0;i<16;i++){const v=G[i][step];if(v>=0&&!muted[i])voice(i,v,t)}q.push([step,next]);next+=sd;step=(step+1)%16}}
 function mot(s){PN.forEach((_,i)=>{let c=0;for(const k in MS[i]){const v=MS[i][k][s];if(v!=null){PP[i][k]=v;c=1}}if(c){pa(i);if(i==P)sync()}})}
 function start(){init();ac.resume();if(playing)return;playing=true;next=ac.currentTime+.06;tm=setInterval(sched,25);ui()}
 function stop(){clearInterval(tm);playing=false;q=[];ui()}
-function leds(){document.querySelectorAll(".pd").forEach((b,i)=>b.classList.toggle("h",playing&&(mode=="T"?G[i][cur]>=0&&!muted[i]:(mode=="S"||mode=="J")?i==cur:false)))}
+function leds(){document.querySelectorAll(".pd").forEach((b,i)=>b.classList.toggle("h",playing&&((mode=="T"||mode=="M")?G[i][cur]>=0&&!muted[i]:(mode=="S"||mode=="J")?i==cur:false)))}
 function raf(){if(playing)while(q.length&&q[0][1]<=ac.currentTime){cur=q.shift()[0];leds()}requestAnimationFrame(raf)}
 
 /* Zustand und Anzeige */
-function setKit(n){kitName=n;K=KITS[n];if(ks)ks.curve=curve(K.kx)}
+function setKit(n){kitName=n;K=KITS[n];KC=curve(K.kx)}
 function rot(k,v){const[mn,mx]=R[k];$("#r_"+k).firstChild.style.transform=`rotate(${-135+270*(v-mn)/(mx-mn)}deg)`}
 function setV(k,v){const[mn,mx,st]=R[k];v=Math.min(mx,Math.max(mn,Math.round(v/st)*st));if(PK.includes(k))PP[P][k]=v;else S[k]=v;rot(k,v)}
 function sync(){Object.keys(R).forEach(k=>rot(k,val(k)))}
 function chg(k,v){const old=val(k);setV(k,v);if(mrec&&playing&&cur>=0&&PK.includes(k)){(MS[P][k]=MS[P][k]||Array(16).fill(old))[cur]=val(k)}msg=R[k][3]+" "+val(k);
  if(PK.includes(k))pa(P);else if(k=="main"){const i=Math.round(S.main);if(i!=curIdx)loadIdx(i)}else{ap();if(k=="off")draw()}disp()}
-function load(p){PP.forEach(o=>Object.assign(o,PD()));MS.forEach((m,i)=>MS[i]={});KEYS.forEach((key,i)=>{if(!key)return;for(let s=0;s<16;s++){const ch=(p[key]||"")[s]||".";G[i][s]=ch=="."?-1:(NOTE(i)?parseInt(ch,16):0)}});
+function load(p){PP.forEach(o=>Object.assign(o,PD()));MS.forEach((m,i)=>MS[i]={});VO.forEach((_,i)=>VO[i]=i);KEYS.forEach((key,i)=>{if(!key)return;for(let s=0;s<16;s++){const ch=(p[key]||"")[s]||".";G[i][s]=ch=="."?-1:(NOTE(i)?parseInt(ch,16):0)}});
  if(p.clr)G[14].fill(-1);setV("bpm",p.bpm);setV("sw",p.sw||0);curName=p.n;setKit(p.kit)}
-function loadIdx(i){bank=i>>4;if(curIdx>=0)mem[curIdx]=JSON.stringify({G,PP,MS,kit:kitName,bpm:S.bpm,sw:S.sw});curIdx=i;
- if(mem[i]){const m=JSON.parse(mem[i]);m.G.forEach((r,j)=>G[j]=r);m.PP.forEach((o,j)=>PP[j]=o);if(m.MS)m.MS.forEach((o,j)=>MS[j]=o);setV("bpm",m.bpm);setV("sw",m.sw);setKit(m.kit);curName=PR[i].n}else load(PR[i]);
+function loadIdx(i){bank=i>>4;if(curIdx>=0)mem[curIdx]=JSON.stringify({G,PP,MS,VO,kit:kitName,bpm:S.bpm,sw:S.sw});curIdx=i;
+ if(mem[i]){const m=JSON.parse(mem[i]);m.G.forEach((r,j)=>G[j]=r);m.PP.forEach((o,j)=>PP[j]=o);if(m.MS)m.MS.forEach((o,j)=>MS[j]=o);if(m.VO)m.VO.forEach((o,j)=>VO[j]=o);else VO.forEach((_,j)=>VO[j]=j);setV("bpm",m.bpm);setV("sw",m.sw);setKit(m.kit);curName=PR[i].n}else load(PR[i]);
  setV("main",i);pa();sync();ap();ui()}
 function setP(n){P=(n+16)%16;pa(P);sync()}
-function disp(){$("#lcd").innerHTML=`<div>${playing?"▶":"■"}${rec?" ●":""}${mrec?" M●":""}<span style="float:right">${S.bpm.toFixed(1)}</span></div><div>${String(curIdx+1).padStart(3,"0")} ${curName}</div><div class="p">P${P+1} ${PN[P].toUpperCase()}${muted[P]?" (M)":""}</div><div>${[1,2,3,4].map(n=>Object.keys(KITS)[n-1]==kitName?"["+n+"]":n).join(" ")} ${msg}</div>`}
+function disp(){$("#lcd").innerHTML=`<div>${playing?"▶":"■"}${rec?" ●":""}${mrec?" M●":""}<span style="float:right">${S.bpm.toFixed(1)}</span></div><div>${String(curIdx+1).padStart(3,"0")} ${curName}</div><div class="p">P${P+1} ${VN(P).toUpperCase()}${muted[P]?" (M)":""}</div><div>${[1,2,3,4].map(n=>Object.keys(KITS)[n-1]==kitName?"["+n+"]":n).join(" ")} ${msg}</div>`}
 function lab(){document.querySelectorAll(".pd").forEach((b,i)=>{
- b.lastChild.textContent=mode=="T"?PN[i]:mode=="K"?(NOTE(P)?"Note "+(i+oct*12):P==14?"Chop "+(i+1):PN[P]):mode=="W"?(PR[i+bank*16]?PR[i+bank*16].n:""):"Step "+(i+1);
- b.firstChild.classList.toggle("o",mode=="T"?G[i].some(v=>v>=0)&&!muted[i]:mode=="W"?i+bank*16==curIdx:mode=="K"?false:G[P][i]>=0);
- b.classList.toggle("sel",mode=="T"&&i==P);b.classList.toggle("m",mode=="T"&&!!muted[i])})}
+ b.lastChild.textContent=mode=="T"?VN(i):mode=="M"?VN(i)+(muted[i]?" stumm":""):mode=="K"?(NOTE(VO[P])?"Note "+(i+oct*12):VO[P]==14?"Chop "+(i+1):VN(P)):mode=="V"?PN[i]:mode=="W"?(PR[i+bank*16]?PR[i+bank*16].n:""):"Step "+(i+1);
+ b.firstChild.classList.toggle("o",(mode=="T"||mode=="M")?G[i].some(v=>v>=0)&&!muted[i]:mode=="V"?i==VO[P]:mode=="W"?i+bank*16==curIdx:mode=="K"?false:G[P][i]>=0);
+ b.classList.toggle("sel",mode=="T"&&i==P);b.classList.toggle("m",(mode=="T"||mode=="M")&&!!muted[i])})}
 function mark(){document.querySelectorAll("[data-a]").forEach(b=>{const a=b.dataset.a;b.classList.toggle("on",a==mode||(a=="ch"&&chord)||(a=="mu"&&!!muted[P]))});
  $("#rc").classList.toggle("on",rec);$("#pl").classList.toggle("on",playing);$("#hold").classList.toggle("on",hold);$("#mo").classList.toggle("on",mrec);$("#bk").textContent="Bank "+"AB"[bank];
  document.querySelectorAll("[data-k]").forEach(b=>b.classList.toggle("on",Object.keys(KITS)[b.dataset.k]==kitName));
@@ -114,14 +114,16 @@ function ui(){lab();disp();mark();leds()}
 
 /* Bedienung */
 function hit(n){init();ac.resume();const t=ac.currentTime,r=rec&&playing&&cur>=0;
- if(mode=="T"){setP(n);if(!muted[n])voice(n,n==14?sel:0,t);if(r)G[n][cur]=n==14?sel:0}
- else if(mode=="K"){if(NOTE(P)){const b=n+oct*12;(chord?[0,4,7]:[0]).forEach(c=>voice(P,b+c,t));if(r)G[P][cur]=b}
-  else if(P==14){sel=n;voice(14,n,t);draw();if(r)G[14][cur]=n}else{voice(P,0,t);if(r)G[P][cur]=0}}
- else if(mode=="S"){const v=G[P][n];if(NOTE(P)){const L=[-1,0,3,5,7,10,12];G[P][n]=L[(L.indexOf(v)+1)%L.length]}else if(P==14)G[P][n]=v==sel?-1:sel;else G[P][n]=v<0?0:-1}
+ if(mode=="T"){setP(n);if(!muted[n])voice(n,VO[n]==14?sel:0,t);if(r)G[n][cur]=VO[n]==14?sel:0}
+ else if(mode=="K"){if(NOTE(VO[P])){const b=n+oct*12;(chord?[0,4,7]:[0]).forEach(c=>voice(P,b+c,t));if(r)G[P][cur]=b}
+  else if(VO[P]==14){sel=n;voice(P,n,t);draw();if(r)G[P][cur]=n}else{voice(P,0,t);if(r)G[P][cur]=0}}
+ else if(mode=="S"){const v=G[P][n];if(NOTE(VO[P])){const L=[-1,0,3,5,7,10,12];G[P][n]=L[(L.indexOf(v)+1)%L.length]}else if(VO[P]==14)G[P][n]=v==sel?-1:sel;else G[P][n]=v<0?0:-1}
+ else if(mode=="V"){VO[P]=n;voice(P,n==14?sel:0,t);msg="Sound "+PN[n]}
+ else if(mode=="M"){muted[n]=!muted[n]}
  else if(mode=="J"){step=n;cur=n;q=[]}
  else if(mode=="W"&&PR[n+bank*16])loadIdx(n+bank*16);
  ui()}
-const A={pp:()=>setP(P-1),nx:()=>setP(P+1),mu:()=>muted[P]=!muted[P],er:()=>G[P].fill(-1),ch:()=>chord=!chord,T:()=>mode="T",S:()=>mode="S",K:()=>mode="K",J:()=>mode="J",W:()=>mode="W",
+const A={pp:()=>setP(P-1),nx:()=>setP(P+1),mu:()=>muted[P]=!muted[P],er:()=>G[P].fill(-1),ch:()=>chord=!chord,T:()=>mode="T",V:()=>mode="V",M:()=>mode="M",S:()=>mode="S",K:()=>mode="K",J:()=>mode="J",W:()=>mode="W",
  pv:()=>loadIdx((curIdx+PR.length-1)%PR.length),nv:()=>loadIdx((curIdx+1)%PR.length),bk:()=>{bank=1-bank;mode="W"},o1:()=>{oct=Math.min(2,oct+1);msg="Oktave "+oct},o0:()=>{oct=Math.max(-2,oct-1);msg="Oktave "+oct}};
 document.addEventListener("click",e=>{const b=e.target.closest("[data-a],[data-k],[data-f]");if(!b)return;
  if(b.dataset.a)A[b.dataset.a]();else if(b.dataset.k)setKit(Object.keys(KITS)[b.dataset.k]);else{PP[P].ft=+b.dataset.f;PP[P].fc=[100,0,50][b.dataset.f];pa(P);sync()}ui()});
@@ -144,7 +146,7 @@ $("#top").innerHTML=[["vol","Volume",0,100,1],["smp","Sample",0,100,1],["dist","
 $("#mid").innerHTML=kn(["main","Pattern",0,PR.length-1,1],1)+`<div class="kr"><button class="bt" data-a="pv">&lt;</button><button class="bt" data-a="nv">&gt;</button></div><div class="kr"><button class="bt" data-a="o1">Oktave +</button><button class="bt" data-a="o0">Oktave –</button></div><button class="bt" data-a="bk" id="bk">Bank A</button><div class="kr">${[1,2,3,4].map(n=>`<button class="bt" data-k="${n-1}">${n}</button>`).join("")}</div>`;
 $("#grps").innerHTML=GR.map(([n,b,s,f])=>`<div class="g"><h3>${n}</h3>${kn(b,1)}<div class="kr">${s.map(d=>kn(d)).join("")}</div>${f?`<div class="kr">${["LPF","HPF","BPF"].map((x,i)=>`<button class="bt" data-f="${i}">${x}</button>`).join("")}</div>`:""}</div>`).join("");
 $("#so").innerHTML=kn(["off","Start",0,100,1]);
-$("#modes").innerHTML=[["&lt; Part","pp"],["Part &gt;","nx"],["Part Mute","mu"],["Part Erase","er"],["Trigger","T"],["Sequencer","S"],["Keyboard","K"],["Chord","ch"],["Step Jump","J"],["Pattern Set","W"]].map(([l,a])=>`<button class="bt" data-a="${a}">${l}</button>`).join("");
+$("#modes").innerHTML=[["&lt; Part","pp"],["Part &gt;","nx"],["Part Mute","mu"],["Part Erase","er"],["Trigger","T"],["Sequencer","S"],["Keyboard","K"],["Chord","ch"],["Step Jump","J"],["Pattern Set","W"],["Sound","V"],["Mute","M"]].map(([l,a])=>`<button class="bt" data-a="${a}">${l}</button>`).join("");
 $("#pads").innerHTML=Array.from({length:16},(_,i)=>`<button class="pd" data-n="${i}"><b class="l"></b><span></span></button>`).join("");
 $("#pads").onpointerdown=e=>{const b=e.target.closest(".pd");if(b)hit(+b.dataset.n)};
 Object.keys(R).forEach(k=>{const[mn,mx]=R[k],e=$("#r_"+k);
