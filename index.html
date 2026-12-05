@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>E2 LAB</title>
+<link rel="stylesheet" href="style.css"></head><body>
+<div class="fit" id="fit"><div class="board" id="bd">
+ <div class="L">
+  <div class="kr" id="top"></div>
+  <div class="lcd" id="lcd"></div>
+  <div class="kr tr"><button id="rc">●</button><button id="st">■</button><button id="pl">▶‖</button><button id="tap">Tap</button></div>
+  <div class="kr"><button class="bt" id="mo" style="flex:1">Motion Rec</button><button class="bt" id="mc" style="flex:1">Motion löschen</button></div>
+  <button id="hold">MFX Hold</button>
+  <div class="xy" id="xy"><i id="xd"></i><span>Master Fx: Filter und Delay</span></div>
+ </div>
+ <div class="Rr">
+  <div class="r1"><div class="mid" id="mid"></div><div class="grps" id="grps"></div></div>
+  <div class="modes" id="modes"></div>
+  <div class="pads" id="pads"></div>
+ </div>
+ <div class="smp">
+  <label class="bt">Song laden (MP3, WAV)<input type="file" id="f" accept="audio/*,.mp3,.wav" hidden></label>
+  <button id="fl">Ganzer Song</button>
+  <label>Song-BPM <input type="number" id="sb" min="0" max="300" placeholder="auto"></label>
+  <div id="so"></div><canvas id="wv"></canvas>
+  <div id="fn">Kein Song geladen. Chops liegen auf Part 15 (Sample), im Modus Keyboard spielst du sie auf den Pads.</div>
+ </div>
+</div></div>
+<script src="app.js"></script></body></html>
