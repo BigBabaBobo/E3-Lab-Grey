@@ -21,7 +21,7 @@ body{margin:0;padding:8px;background:var(--bg);color:var(--ink);font:13px/1.3 sy
 .mid{width:150px;display:flex;flex-direction:column;gap:8px;align-items:center}
 .mid .kr{gap:6px;width:100%}.mid .kr .bt{flex:1}
 .grps{flex:1;display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
-.g{display:flex;flex-direction:column;align-items:center;gap:10px}
+.g{display:flex;flex-direction:column;align-items:center;gap:8px}
 .g h3{margin:0;font-size:14px;font-weight:600}
 .g .kr .bt{flex:1 1 52px;padding:8px 2px;font-size:11px}
 .kw{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11px;color:var(--mu);min-width:52px}
@@ -42,3 +42,11 @@ body{margin:0;padding:8px;background:var(--bg);color:var(--ink);font:13px/1.3 sy
 .smp input[type=number]{width:70px;padding:8px;border-radius:8px;border:0;background:var(--b);color:var(--ink);font:inherit}
 #fn{width:210px;font-size:11px;color:var(--mu)}
 #top{gap:8px}
+.g .kr{gap:4px;flex-wrap:nowrap;width:100%;justify-content:center}
+.g .kr.w{flex-wrap:wrap}
+.g .kr .kw{min-width:0;flex:1}
+.g>.kw{flex:none}
+.g .kw span{font-size:10px;white-space:nowrap}
+.g .kw:not(.big) .kn{width:38px;height:38px}
+.g .kw:not(.big) .kn i{top:4px;height:11px;transform-origin:50% 15px}
+.cap{font-size:10px;color:var(--mu);margin-top:-2px}
